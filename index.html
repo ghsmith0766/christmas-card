@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas from Geoff</title>
+<meta name="description" content="Click the card to open it.">
+<meta property="og:title" content="Merry Christmas from Geoff">
+<meta property="og:description" content="Click the card to open it.">
+<meta property="og:image" content="https://ghsmith0766.github.io/christmas-card/front.jpg">
+<style>
+  :root {
+    --night: #0b1633;
+    --card-navy: #0c1a3e;
+    --night-2: #13224a;
+    --gold: #e9c46a;
+    --gold-soft: rgba(233,196,106,.45);
+    --ink: #f4efe2;
+    --ease: cubic-bezier(.22,.8,.24,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; padding: 24px 16px 32px;
+    background: radial-gradient(900px 600px at 50% 0%, #1d3168 0%, transparent 70%),
+                linear-gradient(180deg, var(--night-2), var(--night));
+    color: var(--ink);
+    font-family: "Cormorant Garamond", "Iowan Old Style", Palatino, Georgia, serif;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Falling snow (pure CSS) ---------- */
+  .snow, .snow::before, .snow::after {
+    position: fixed; inset: -100px 0 0 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+      radial-gradient(2px 2px at 120px 80px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 200px 150px, #fff, transparent),
+      radial-gradient(2.5px 2.5px at 300px 40px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 380px 190px, #fff, transparent);
+    background-size: 400px 220px;
+    opacity: .55;
+    animation: snow 14s linear infinite;
+  }
+  .snow::before { content: ""; background-size: 300px 260px; opacity: .4; animation-duration: 20s; }
+  .snow::after  { content: ""; background-size: 520px 300px; opacity: .3; animation-duration: 28s; }
+  @keyframes snow { to { background-position: 60px 660px; } }
+
+  /* ---------- Card stage ---------- */
+  .stage {
+    position: relative; z-index: 1;
+    --r: .6667;
+    width: min(92vw, 560px, calc((100vh - 150px) * var(--r)));
+    perspective: 2200px;
+  }
+  .card {
+    position: relative; width: 100%;
+    aspect-ratio: var(--ratio, 2 / 3);
+    transform-style: preserve-3d;
+    transition: transform .9s var(--ease);
+  }
+
+  .face {
+    position: absolute; inset: 0;
+    border-radius: 14px; overflow: hidden;
+    background: var(--card-navy);
+    box-shadow: 0 30px 70px -25px rgba(0,0,0,.8), 0 0 0 1px rgba(233,196,106,.18);
+  }
+  .face img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--card-navy); }
+
+  /* Inside page (the bridge) sits underneath */
+  .inside { transform: translateZ(-1px); }
+  .inside-art > img { opacity: 0; transform: scale(.96); transition: opacity .7s ease .35s, transform .9s var(--ease) .25s; }
+
+  /* Front cover hinges open from the left edge */
+  .front {
+    transform-origin: left center;
+    transition: transform 1.2s var(--ease), box-shadow .4s, opacity .4s ease .9s;
+    backface-visibility: hidden;
+    cursor: pointer;
+    border: 0; padding: 0; color: inherit; font: inherit; text-align: left;
+  }
+  .front img { transition: transform .8s var(--ease), filter .5s; }
+
+  /* Hover / focus on the front */
+  .front:hover, .front:focus-visible {
+    box-shadow: 0 40px 90px -25px rgba(0,0,0,.85), 0 0 0 2px var(--gold-soft), 0 0 40px rgba(233,196,106,.25);
+    outline: none;
+  }
+  .front:hover img, .front:focus-visible img { transform: scale(1.03); filter: brightness(1.08) saturate(1.08); }
+  .stage:not(.open) .card:hover { transform: translateY(-6px) rotateX(2deg); }
+
+  /* Gold shimmer that sweeps across on hover */
+  .front::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,236,180,.35) 50%, transparent 65%);
+    transform: translateX(-120%);
+  }
+  .front:hover::after, .front:focus-visible::after { transform: translateX(120%); transition: transform 1.1s ease; }
+
+  /* Open state */
+  .stage.open .front { transform: rotateY(-178deg); opacity: 0; pointer-events: none; }
+  .stage.open .inside-art > img { opacity: 1; transform: none; }
+  .inside-art { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); aspect-ratio: 1086 / 1448; overflow: hidden; }
+  .inside-art > img { position: absolute; inset: 0; }
+
+  /* ---------- Hint + controls ---------- */
+  .hint {
+    position: relative; z-index: 1;
+    font-size: clamp(1.05rem, 2.6vw, 1.3rem); letter-spacing: .08em; color: var(--gold);
+    font-style: normal; text-align: center;
+    animation: glow 2.4s ease-in-out infinite;
+    transition: opacity .4s;
+  }
+  @keyframes glow { 50% { opacity: .55; } }
+  .stage.open ~ .hint { opacity: 0; animation: none; pointer-events: none; }
+
+  .close {
+    position: relative; z-index: 1;
+    opacity: 0; pointer-events: none; transform: translateY(8px);
+    transition: opacity .5s ease 1s, transform .5s var(--ease) 1s, background .25s, border-color .25s;
+    background: rgba(233,196,106,.08); color: var(--gold);
+    border: 1px solid var(--gold-soft); border-radius: 999px;
+    padding: 10px 22px; font: inherit; font-size: 1.05rem; letter-spacing: .06em; cursor: pointer;
+  }
+  .close:hover, .close:focus-visible { background: rgba(233,196,106,.18); border-color: var(--gold); outline: none; }
+  .stage.open ~ .close { opacity: 1; pointer-events: auto; transform: none; }
+
+  /* ---------- Image picker (shown only if images are missing) ---------- */
+  .setup {
+    position: relative; z-index: 2; display: none;
+    max-width: 520px; text-align: center; line-height: 1.5;
+    background: rgba(11,22,51,.85); border: 1px solid var(--gold-soft); border-radius: 14px; padding: 22px;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: .95rem;
+  }
+  .setup.show { display: block; }
+  .setup h2 { font-family: Georgia, serif; color: var(--gold); font-weight: 500; margin-bottom: 8px; }
+  .setup label { display: block; margin-top: 12px; text-align: left; }
+  .setup input { margin-top: 4px; width: 100%; color: var(--ink); }
+
+  /* ---------- Responsive ---------- */
+  @media (min-width: 900px) { .stage { width: min(46vw, 620px, calc((100vh - 150px) * var(--r))); } }
+  body.needs-images .stage, body.needs-images .hint, body.needs-images .close { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="snow" aria-hidden="true"></div>
+
+  <div class="stage" id="stage">
+    <div class="card" id="card">
+      <div class="face inside" aria-live="polite">
+        <div class="inside-art">
+        <img id="insideImg" src="inside.jpg"
+             alt="Inside page: Home for the Holidays, a snowy train station with a footbridge over the tracks, inviting guests to Apartment 206, 665 Commerce Drive, Fairfield, CT 06825, on Saturday, January 9, 2027, 1:00 to 5:00 pm. RSVP by Tuesday, January 5.">
+        </div>
+      </div>
+      <button class="face front" id="front" aria-label="Open the Christmas card">
+        <img id="frontImg" src="front.jpg"
+             alt="Front of the Christmas card: Merry Christmas, a lit tree on a dark blue snowy night with a shooting star, and an invitation to a party on January 9 in Apartment 206.">
+      </button>
+    </div>
+  </div>
+
+  <p class="hint">Click the card to open</p>
+  <button class="close" id="close">Close the card</button>
+
+<script>
+  const stage = document.getElementById('stage');
+  const card = document.getElementById('card');
+  const front = document.getElementById('front');
+  const frontImg = document.getElementById('frontImg');
+  const insideImg = document.getElementById('insideImg');
+
+  front.addEventListener('click', () => { stage.classList.add('open'); document.getElementById('close').focus({preventScroll:true}); });
+  document.getElementById('close').addEventListener('click', () => { stage.classList.remove('open'); front.focus({preventScroll:true}); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') stage.classList.remove('open'); });
+
+  // Match the card shape to the front image
+  function fit() {
+    if (frontImg.naturalWidth) { card.style.setProperty('--ratio', frontImg.naturalWidth + ' / ' + frontImg.naturalHeight);
+      stage.style.setProperty('--r', frontImg.naturalWidth / frontImg.naturalHeight); }
+  }
+  if (frontImg.complete) fit(); else frontImg.addEventListener('load', fit);
+
+
+</script>
+</body>
+</html>
